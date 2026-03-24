@@ -6,12 +6,12 @@ import bodyParser from "body-parser"
 import { ndiWebhookHandler } from "./controllers/ndiWebhook.controllers";
 import ndiWebhookRoutes from "./routes/ndi.routes";
 import proofResultRoutes from "./routes/proofResult.routes"
-import postRoutes from "./routes/posting.routes"
+// import postRoutes from "./routes/posting.routes"
 
-import ndiStoreRouter from "./routes/ndi/store/route";
+// import ndiStoreRouter from "./routes/ndi/store/route";
 import fetchRouter from "./routes/ndi/fetch/route";
 
-import personalRoutes from "./routes/personal.route";
+// import personalRoutes from "./routes/personal.route";
 import { upload } from "./services/upload"
 
 const app = express()
@@ -25,11 +25,11 @@ app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/ndi/webhook", ndiWebhookRoutes);
+app.use("/ndi/webhook", ndiWebhookRoutes);
 
 app.use("/api/ndi", ndiRoutes)
 app.use("/api/ndi-verifier", ndiVerifierRoutes)  //proof-request
-app.post("/webhook", ndiWebhookHandler);
+// app.post("/webhook", ndiWebhookHandler);
 
 // Mount webhook endpoint exactly where NDI expects it
 app.post("/ndi/webhook", ndiWebhookHandler)
@@ -39,13 +39,13 @@ app.post("/ndi/webhook", ndiWebhookHandler)
 app.use("/api/proof-result", proofResultRoutes);
 
 // Posting user data to BIl DB and file upload
-app.use("/api/post", postRoutes);
+// app.use("/api/post", postRoutes);
 
 
-app.use("/api/ndi/store", ndiStoreRouter);
+// app.use("/api/ndi/store", ndiStoreRouter);
 app.use("/api/ndi/fetch", fetchRouter);
 console.log("Backend URL:", process.env.BACKEND_URL);
 
 
-app.use ("/api", personalRoutes);
+// app.use ("/api", personalRoutes);
 export default app

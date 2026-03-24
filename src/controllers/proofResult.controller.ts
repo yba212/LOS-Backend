@@ -1,27 +1,28 @@
-import { proofResultStore } from "./proofRequest";
+// import { proofResultStore } from "./proofRequest";
 
-export const getProofResultByThreadId = (threadId: string) => {
-  const proof = proofResultStore.get(threadId);
+// export const getProofResultByThreadId = (threadId: string) => {
+//   const proof = proofResultStore.get(threadId);
 
-  if (!proof) {
-    return {
-      statusCode: 202,
-      body: {
-        status: "PENDING",
-        message: "Proof not received yet",
-      },
-    };
-  }
+//   if (!proof) {
+//     return {
+//       statusCode: 202,
+//       body: {
+//         status: "PENDING",
+//         message: "Proof not received yet",
+//       },
+//     };
+//   }
 
-  return {
-    statusCode: 200,
-    body: {
-      status: "COMPLETED",
-      attributes: proof.attributes,
-      receivedAt: proof.receivedAt,
-    },
-  };
-};
+//   return {
+//     statusCode: 200,
+//     body: {
+//       status: "COMPLETED",
+//       attributes: proof.attributes,
+//       scanCount: proof.scanCount,
+//       receivedAt: proof.receivedAt,
+//     },
+//   };
+// };
 
 
 

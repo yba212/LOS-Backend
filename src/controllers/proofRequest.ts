@@ -32,26 +32,27 @@ const proofs = [{
     // {
     //     name:"Blood Type", restrictions: [{schema_name: "https://dev-schema.ngotag.com/schemas/c7952a0a-e9b5-4a4b-a714-1e5d0a1ae076"}]
     // }
-    { name: "Mobile Number", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/a2dcb671-3d64-47ec-ba59-97a3e642c724" }] },
-    { name: "Type", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/a2dcb671-3d64-47ec-ba59-97a3e642c724" }] },
-    { name: "Email", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/50add817-e7f1-4651-bd62-5471b2f5918f" }] },
+    // { name: "Mobile Number", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/a2dcb671-3d64-47ec-ba59-97a3e642c724" }] },
+    // { name: "Type", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/a2dcb671-3d64-47ec-ba59-97a3e642c724" }] },
+    // { name: "Email", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/50add817-e7f1-4651-bd62-5471b2f5918f" }] },
     // { name: "Passport-Size Photo", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/4dd5f5ad-dc94-4853-8a18-fe09696ebdf8" }] },
     // { name: "E-signature", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/4a2554a5-e347-49e9-81b4-932d25c1aca3" }] },
-    ]  
+    ],
+    purpose: "login"  
 },
-{
-    proofname: "Verify Foundational ID",
-    proofAttributes: [
+// {
+//     proofname: "Verify Foundational ID",
+//     proofAttributes: [
     // ==========================
     // Residential Info
     // ==========================
-    { name: "House Number", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
-    { name: "Thram Number", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
-    { name: "Village", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
-    { name: "Gewog", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
-    { name: "Dzongkhag", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
-    ]
-}, 
+    // { name: "House Number", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
+    // { name: "Thram Number", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
+    // { name: "Village", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
+    // { name: "Gewog", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
+    // { name: "Dzongkhag", restrictions: [{ schema_name: "https://dev-schema.ngotag.com/schemas/e3b606d0-e477-4fc2-b5ab-0adc4bd75c54" }] },
+//     ]
+// }, 
 // {
 //     proofname: "Verify Foundational ID (Permit Info)",
 //     proofAttributes: [
@@ -105,11 +106,11 @@ const proofs = [{
 //     ]
 // },  
 
-{
-    proofname: "Verify Foundational ID2",
-    proofAttributes: [
-    ]
-},         
+// {
+//     proofname: "Verify Foundational ID2",
+//     proofAttributes: [
+//     ]
+// },         
 ]
 
 // src/store/requestedAttributes.store.ts
@@ -131,6 +132,7 @@ const buildProofPayload = (proofName: string) => {
   return {
     proofName,
     proofAttributes,
+    purpose: "ekyc"
   };
 };
 
@@ -140,7 +142,7 @@ export const requestProof = async (accessToken: string) => {
   try {
     const proofPayload = buildProofPayload("Verify Foundational ID");
 
-    // console.log("proof Payload:", proofPayload)
+    console.log("proof Payload:", proofPayload)
     const response = await axios.post(
       `${ndiVerifierConfig.baseUrl}${ndiVerifierConfig.proofRequestPath}`,
       proofPayload,
@@ -158,6 +160,7 @@ export const requestProof = async (accessToken: string) => {
       proofRequestThreadId,
       proofRequestName,
       deepLinkURL,
+      // qrCodeImage,
     } = response.data.data;
     
     // console.log("response:",
@@ -175,14 +178,15 @@ export const requestProof = async (accessToken: string) => {
     // console.log("Scan this QR Code using Bhutan NDI App:\n");
 
     // Render QR directly in terminal
-    const terminalQR = await QRCode.toString(proofRequestURL, {
-      type: "terminal",
-      small: true,
-    });
+    // const terminalQR = await QRCode.toString(proofRequestURL, {
+    //   type: "terminal",
+    //   small: true,
+    // });
+    const qrCodeImage = await QRCode.toDataURL(proofRequestURL);
     // console.log(terminalQR);
 
     // console.log("Deep Link (Mobile Only):");
-    // console.log(deepLinkURL);
+    console.log(deepLinkURL);
     // console.log("\n=====================================================\n");
 const requestedAttributeNames = proofPayload.proofAttributes.map(
   (attr) => attr.name
@@ -193,14 +197,15 @@ const requestedAttributeNames = proofPayload.proofAttributes.map(
       proofRequestThreadId,
       deepLinkURL,
       proofRequestURL,
+      qrCodeImage,
       requestedAttributeNames,
     };
   } catch (error: any) {
-    // console.error(
-    //   "PROOF REQUEST FAILED:",
-    //   error.response?.status,
-    //   error.response?.data || error.message
-    // );
+    console.error(
+      "PROOF REQUEST FAILED:",
+      error.response?.status,
+      error.response?.data || error.message
+    );
     throw error;
   }
 };

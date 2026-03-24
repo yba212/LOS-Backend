@@ -12,7 +12,7 @@ import { requestProof } from "./proofRequest";
 const proofResultStore = new Map<string, any>();
 const requestedAttributesStore = new Map<string, string[]>();
 const processedThreadIds = new Set<string>();
-
+const userScanCountStore = new Map<string, number>();
 /* -------------------------------------------------------------------------- */
 /*                     EXTRACT USER DATA DYNAMICALLY                           */
 /* -------------------------------------------------------------------------- */
@@ -68,11 +68,26 @@ export const handleProofResult = (payload: any) => {
   const userData = extractUserData(payload, requestedAttrs);
   if (!userData) return;
 
+  console.log("Extracted user data for thread:", threadId, userData);
+  const userId = userData["ID Number"] && userData["Full Name"] ? `${userData["ID Number"]} - ${userData["Full Name"]}` : null;
+  if (!userId) {
+    console.warn("⚠️ ID Number attribute missing in proof for thread:", threadId);
+    return false;
+  } 
+
+  // increment scan count
+const currentCount = userScanCountStore.get(userData.userId) || 0;
+userScanCountStore.set(userData.userId, currentCount + 1);
+
+console.log(`User ${userData["Full Name"]} with ${userData["ID Number"]} has scanned ${userScanCountStore.get(userData.userId)} times.`);
+
   // Store processed thread and user data
   processedThreadIds.add(threadId);
+
   proofResultStore.set(threadId, {
     threadId,
     attributes: userData,
+    scanCount: userScanCountStore.get(userData.userId),
     receivedAt: new Date().toISOString(),
   });
 
@@ -118,8 +133,8 @@ export const ndiWebhookHandler = async (req: Request, res: Response) => {
 
     // Call dedicated handler
     const ResponseRes =  handleProofResult(req.body);
-    // console.log("HandleProofResult Response:",
-    //   ResponseRes)
+    console.log("HandleProofResult Response:",
+      ResponseRes)
 
     // console.log("\n=====================================\n");
 
@@ -129,7 +144,7 @@ export const ndiWebhookHandler = async (req: Request, res: Response) => {
     ResponseRes
     });
   } catch (error) {
-    // console.error("Webhook handler error:", error);
+    console.error("Webhook handler error:", error);
     return res.status(500).json({ message: "Webhook error" });
   }
 };
@@ -147,10 +162,16 @@ export function getProofByThreadId(threadId: string) {
       message: "Proof not received yet",
     };
   }
+  const userData = proof.attributes || proof;
+  const scanCount = proof.scanCount || 0;
 
   return {
     status: "COMPLETED",
-    attributes: proof,
+    threadId,
+    userData,
+    // attributes: proof,
+    scanCount,
+    receivedAt: proof.receivedAt,
   };
 }
 

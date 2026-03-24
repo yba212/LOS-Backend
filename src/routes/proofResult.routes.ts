@@ -45,8 +45,10 @@ router.get("/:threadId", (req, res) => {
 
   return res.json({
     status: "COMPLETED",
-    attributes: proofResponse.attributes.attributes,
-    receivedAt: proofResponse.attributes.receivedAt,
+    attributes: proofResponse.userData,
+    scanCount: proofResponse.scanCount,
+
+    receivedAt: proofResponse.receivedAt,
   });
 });
 

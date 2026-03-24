@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 import {
   createSession,
   getSessionStatus
@@ -11,7 +11,7 @@ import {
 } from "../controllers/ndiWebhook.controllers";
 // import { getProofResult } from "../controllers/proofResult.controller";
 // import { getProofResultByThreadId } from "../controllers/proofResult.controller";
-
+import { getProofByThreadId } from "../controllers/ndiWebhook.controllers";
 
 
 const router = Router();
@@ -31,7 +31,7 @@ router.post("/proof-request", startNdiVerification); //proof-request
 router.get("/create-session", createSession);
 router.get("/session-status/:sessionId", getSessionStatus);
 
-router.post("/webhook", ndiWebhookHandler);
+router.post("/ndi/webhook", ndiWebhookHandler);
 // router.post("/proof-request", startNdiVerification);
 // router.get("/proof-result/:threadId", getProofResult);
 
@@ -45,6 +45,10 @@ router.post("/webhook", ndiWebhookHandler);
 
 // router.get("/proof-result/:threadId", getProofResult);
 
-
+// router.get("/thread/:threadId", (req, res) => {
+//   const { threadId } = req.params;
+//   const proof = getProofByThreadId(threadId);
+//   res.json(proof);
+// });
 
 export default router;
