@@ -9,7 +9,7 @@ import proofResultRoutes from "./routes/proofResult.routes"
 // import postRoutes from "./routes/posting.routes"
 
 // import ndiStoreRouter from "./routes/ndi/store/route";
-import fetchRouter from "./routes/ndi/fetch/route";
+// import fetchRouter from "./routes/ndi/fetch/route";
 
 // import personalRoutes from "./routes/personal.route";
 import { upload } from "./services/upload"
@@ -43,7 +43,7 @@ app.use("/api/proof-result", proofResultRoutes);
 
 
 // app.use("/api/ndi/store", ndiStoreRouter);
-app.use("/api/ndi/fetch", fetchRouter);
+// app.use("/api/ndi/fetch", fetchRouter);
 console.log("Backend URL:", process.env.BACKEND_URL);
 
 

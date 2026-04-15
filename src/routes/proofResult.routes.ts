@@ -31,9 +31,11 @@ import { getProofByThreadId } from "../controllers/ndiWebhook.controllers";
 
 const router = Router();
 
-router.get("/:threadId", (req, res) => {
+router.get("/:threadId", async(req, res) => {
   const { threadId } = req.params;
 
+  // const { email } = req.body;
+  
   const proofResponse = getProofByThreadId(threadId);
 
   console.log("Thread ID:", threadId);

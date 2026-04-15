@@ -63,7 +63,7 @@ export const handleProofResult = (payload: any) => {
     // console.warn("⚠️ No requested attributes found for thread:", threadId);
     return false;
   }
-// console.log("Stored proof for thread:", threadId);
+console.log("Stored proof for thread:", threadId);
 
   const userData = extractUserData(payload, requestedAttrs);
   if (!userData) return;
@@ -95,15 +95,19 @@ console.log(`User ${userData["Full Name"]} with ${userData["ID Number"]} has sca
     // userData);
 
   // Log full response
-  // console.log("\n=========== USER PROOF RESULT RECEIVED ===========\n");
-  // console.log("Thread ID:", threadId);
-  // console.log("Payload received from NDI app:", JSON.stringify(payload, null, 2));
+  console.log("\n=========== USER PROOF RESULT RECEIVED ===========\n");
+  console.log("Thread ID:", threadId);
+  console.log("Payload received from NDI app:", JSON.stringify(payload, null, 2));
   // console.log("\n===================================================\n");
 
   // // Log final user data ONCE
   // console.log("\n=========== FINAL USER DATA RECEIVED ===========\n");
-  // console.log("Thread ID:", threadId);
-  // console.table(userData);
+  console.log("Thread ID:", threadId);
+  console.table(userData);
+
+  console.log("🔥 THREAD:", payload?.thid);
+  console.log("🔥 VERIFICATION:", payload?.verification_result);
+  console.log("🔥 REVEALED:", payload?.requested_presentation?.revealed_attrs);
   // console.log("\n================================================\n");
   return true;
 };
@@ -114,6 +118,7 @@ console.log(`User ${userData["Full Name"]} with ${userData["ID Number"]} has sca
 /* -------------------------------------------------------------------------- */
 export const ndiWebhookHandler = async (req: Request, res: Response) => {
   const threadId = req.body?.thid;
+  console.log("Received NDI webhook with body:", req.body?.thid);
 
   if (!threadId) {
     // console.warn("⚠️ Webhook received without threadId");
@@ -133,15 +138,13 @@ export const ndiWebhookHandler = async (req: Request, res: Response) => {
 
     // Call dedicated handler
     const ResponseRes =  handleProofResult(req.body);
-    console.log("HandleProofResult Response:",
-      ResponseRes)
+    console.log("HandleProofResult Response:",ResponseRes)
 
     // console.log("\n=====================================\n");
 
     // Always ACK NDI
     return res.status(200).json({
-     message: "Webhook received", 
-    ResponseRes
+     message: "Webhook received", ResponseRes
     });
   } catch (error) {
     console.error("Webhook handler error:", error);
@@ -179,13 +182,25 @@ export function getProofByThreadId(threadId: string) {
 /*                    START NDI VERIFICATION FLOW                               */
 /* -------------------------------------------------------------------------- */
 export const startNdiVerification = async (req: Request, res: Response) => {
+  console.log("Received request to start NDI verification with body:", req.body);
   const accessToken = req.headers.authorization?.split(" ")[1];
+
+// const email = req.body?.email || req.body.emailId;  console.log("Starting NDI verification for email:", email);
+  // ✅ email is optional
+  const email = req.body?.email || req.body?.emailId; 
+  
+  console.log("Starting NDI verification for email:", email ?? "NO EMAIL (QR FLOW)");
 
   if (!accessToken) {
     return res.status(400).json({
       message: "Access token required in Authorization header",
     });
   }
+  //   if (!email) {
+  //   return res.status(400).json({
+  //     message: "Email is required",
+  //   });
+  // }
 
   try {
     // 1️⃣ Register webhook
@@ -193,10 +208,30 @@ export const startNdiVerification = async (req: Request, res: Response) => {
     // console.log("✅ Webhook registered:", result ?? "Already exists");
 
     // 2️⃣ Request proof (only once!)
-    const proofData = await requestProof(accessToken);
+    // const proofData = await requestProof(accessToken, email);
+    const proofResult = await requestProof(accessToken, email);
+
+console.log("Proof data type:", typeof proofResult);
+console.log("Proof data length (if array):", Array.isArray(proofResult) ? proofResult.length : "N/A");
+console.log("Keys and values in proofResult:", Object.entries(proofResult));
+// Check if it’s an array and has at least one element
+const proofData = Array.isArray(proofResult) && proofResult.length > 0
+  ? proofResult[0]
+  : proofResult; // fallback if it’s a single object
+console.log("Proof result received from requestProof:", proofData);
+
+    // ✅ Validate response safely
+if (!proofData || !proofData.proofRequestThreadId) {
+  return res.status(500).json({
+    message: "NDI proof request failed: no threadId returned",
+    rawResponse: proofResult
+  });
+}
+
+console.log("✅ Proof requested Response:", proofData);
     // console.log("✅ Proof requested Response:", proofData);
 
-    // Store requested attributes for this proof thread immediately
+  // Store requested attributes for this proof thread immediately
     requestedAttributesStore.set(
       proofData.proofRequestThreadId,
       proofData.requestedAttributeNames
@@ -210,16 +245,25 @@ export const startNdiVerification = async (req: Request, res: Response) => {
     // console.log("✅ Webhook subscribed to proof thread:", subscriptionRes);
 
     // 4️⃣ Respond immediately
+// 5️⃣ Respond (handle both flows cleanly)
     return res.status(201).json({
       message: "NDI verification started",
+      mode: email ? "EMAIL" : "QR",
       data: {
-        proofRequestURL: proofData.proofRequestURL,
         threadId: proofData.proofRequestThreadId,
-        deepLinkURL: proofData.deepLinkURL,
+
+        // QR-related (only exists in QR flow)
+        proofRequestURL: proofData.proofRequestURL || null,
+        deepLinkURL: proofData.deepLinkURL || null,
+        qrCodeImage: proofData.qrCodeImage || null,
+
+        // EMAIL flow support
+        emailSentTo: email || null,
       },
     });
+
   } catch (error: any) {
-    // console.error("NDI verification failed:", error);
+    console.error("NDI verification failed:", error);
 
     return res.status(500).json({
       message: "NDI verification failed",
