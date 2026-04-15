@@ -6,6 +6,8 @@ import bodyParser from "body-parser"
 import { ndiWebhookHandler } from "./controllers/ndiWebhook.controllers";
 import ndiWebhookRoutes from "./routes/ndi.routes";
 import proofResultRoutes from "./routes/proofResult.routes"
+import loanApplicationRoutes from "./routes/loanApplication.routes"
+import csrfRoutes from "./routes/csrf.routes"
 // import postRoutes from "./routes/posting.routes"
 
 // import ndiStoreRouter from "./routes/ndi/store/route";
@@ -25,6 +27,9 @@ app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }));
 
+// CSRF Token endpoint
+app.use("/api/csrf-token", csrfRoutes);
+
 app.use("/ndi/webhook", ndiWebhookRoutes);
 
 app.use("/api/ndi", ndiRoutes)
@@ -37,6 +42,9 @@ app.post("/ndi/webhook", ndiWebhookHandler)
 
 // user data from proof request
 app.use("/api/proof-result", proofResultRoutes);
+
+// Loan Applications
+app.use("/api/loan-applications", loanApplicationRoutes);
 
 // Posting user data to BIl DB and file upload
 // app.use("/api/post", postRoutes);
