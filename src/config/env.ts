@@ -1,7 +1,3 @@
-import dotenv from "dotenv";
-
-dotenv.config();
-
 function required(name: string): string {
   const value = process.env[name]?.trim();
 
@@ -31,7 +27,6 @@ export const ENV = {
 //   ACCESS_TOKEN: required("ACCESS_TOKEN"),
   NDI_SCHEMA_BASE_URL: required("NDI_SCHEMA_BASE_URL"),
 
-  
 
   PORT: process.env.PORT || "3001",
 };

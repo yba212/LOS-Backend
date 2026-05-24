@@ -274,27 +274,4 @@ console.log("✅ Proof requested Response:", proofData);
 
 
 
-/* -------------------------------------------------------------------------- */
-/*              OPTIONAL: FETCH PROOF RESULT (POLLING)                         */
-/* -------------------------------------------------------------------------- */
-// export const getProofResult = async (req: Request, res: Response) => {
-//   const { threadId } = req.params;
-
-//   if (!threadId) {
-//     return res.status(400).json({ message: "threadId required" });
-//   }
-
-//   const result = proofResultStore.get(threadId);
-
-//   if (!result) {
-//     return res.status(202).json({
-//       message: "Proof result not available yet",
-//     });
-//   }
-
-//   return res.status(200).json({
-//     message: "Proof result received",
-//     data: result,
-//   });
-// };
 

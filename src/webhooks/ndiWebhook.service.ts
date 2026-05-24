@@ -5,46 +5,6 @@ import { ndiVerifierConfig, ndiWebhookConfig } from "../config/ndiConfig";
 
 const httpsAgent = new https.Agent({ rejectUnauthorized: false });
 
-/* -------------------------------------------------------------------------- */
-/*                               Helper Methods                               */
-/* -------------------------------------------------------------------------- */
-
-// const isWebhookAlreadyRegistered = (
-//   webhooks: any[],
-//   webhookId: string,
-//   webhookURL: string
-// ): boolean => {
-//   return webhooks.some(
-//     (wh) =>
-//       wh.webhookId === webhookId ||
-//       wh.webhookURL === webhookURL
-//   );
-// };
-
-/* -------------------------------------------------------------------------- */
-/*                         Fetch Registered Webhooks                           */
-/* -------------------------------------------------------------------------- */
-
-// export const fetchRegisteredWebhooks = async (accessToken: string) => {
-//   try {
-//     const response = await axios.get(
-//       `${ndiWebhookConfig.baseURL}/webhook/v1/list`,
-//       {
-//         headers: { Authorization: `Bearer ${accessToken}` },
-//         httpsAgent,
-//       }
-//     );
-
-//     return response.data?.data || [];
-//   } catch (error: any) {
-//     console.error(
-//       "FAILED TO FETCH WEBHOOK LIST:",
-//       error.response?.status,
-//       error.response?.data || error.message
-//     );
-//     throw error;
-//   }
-// };
 
 /* -------------------------------------------------------------------------- */
 /*                             Register Webhook                                */
