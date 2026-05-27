@@ -76,7 +76,7 @@ export const subscribeWebhook = async (
     console.log("Subscribing to NDI Webhook:", payload);
 
     const response = await axios.post(
-      `${ndiWebhookConfig.baseURL}/webhook/v1/subscribe`,
+      `${ndiWebhookConfig.baseURL}${ndiWebhookConfig.subscribePath}`,
       payload,
       {
         headers: {

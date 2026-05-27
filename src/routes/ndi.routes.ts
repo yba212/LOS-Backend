@@ -7,7 +7,7 @@ import {
   ndiWebhookHandler
 } from "../controllers/ndiWebhook.controllers";
 
-import { getProofByThreadId } from "../controllers/ndiWebhook.controllers";
+// import { getProofByThreadId } from "../controllers/ndiWebhook.controllers";
 
 
 const router = Router();
@@ -24,6 +24,6 @@ router.post("/proof-request", startNdiVerification); //proof-request
 // Existing session-related endpoints
 
 
-router.post("/ndi/webhook", ndiWebhookHandler);
+// router.post("/ndi/webhook", ndiWebhookHandler);
 
 export default router;
