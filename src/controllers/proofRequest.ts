@@ -83,6 +83,8 @@ export const requestProof = async (
     console.log("email", email)
     console.log("proof Payload:", proofPayload);
 
+    console.time("NDI_PROOF_REQUEST");
+
     const response = await axios.post(
       `${ndiVerifierConfig.baseUrl}${ndiVerifierConfig.proofRequestPath}`,
       proofPayload,
@@ -92,8 +94,11 @@ export const requestProof = async (
           "Content-Type": "application/json",
         },
         httpsAgent,
+        timeout: 20000, // 20 seconds timeout
       }
     );
+
+console.timeEnd("NDI_PROOF_REQUEST");
 
     console.log("NDI Proof Request Response:", response.data.data);
 
@@ -107,11 +112,11 @@ export const requestProof = async (
     /* ---------------------------------------------------------------------- */
     /*                     HANDLE BOTH RESPONSE TYPES                          */
     /* ---------------------------------------------------------------------- */
-    let qrCodeImage: string | undefined;
+    // let qrCodeImage: string | undefined;
 
-    if (proofRequestURL) {
-      qrCodeImage = await QRCode.toDataURL(proofRequestURL);
-    }
+    // if (proofRequestURL) {
+    //   qrCodeImage = await QRCode.toDataURL(proofRequestURL);
+    // }
     // ✅ EMAIL FLOW (array)
     if (Array.isArray(data)) {
 
@@ -140,24 +145,6 @@ export const requestProof = async (
       throw new Error("Unexpected NDI response format");
     }
 
-    /* ---------------------------------------------------------------------- */
-    /*                        TERMINAL QR GENERATION                           */
-    /* ---------------------------------------------------------------------- */
-    // console.log("Payload sent:", proofPayload);
-
-    // console.log("\n================= NDI PROOF REQUEST =================\n");
-    // console.log(`Proof Name     : ${proofRequestName}`);
-    // console.log(`Thread ID      : ${proofRequestThreadId}\n`);
-
-    // console.log("Scan this QR Code using Bhutan NDI App:\n");
-
-    // Render QR directly in terminal
-    // const terminalQR = await QRCode.toString(proofRequestURL, {
-    //   type: "terminal",
-    //   small: true,
-    // });
-    // const qrCodeImage = await QRCode.toDataURL(proofRequestURL);
-    // console.log(terminalQR);
 
     console.log("Deep Link (Mobile Only):");
     console.log(deepLinkURL);
@@ -176,7 +163,7 @@ export const requestProof = async (
       proofRequestThreadId,
       deepLinkURL,
       proofRequestURL,
-      qrCodeImage,
+      // qrCodeImage,
       requestedAttributeNames,
     };
 
