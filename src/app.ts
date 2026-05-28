@@ -34,7 +34,7 @@ app.use("/api/ndi-verifier", ndiVerifierRoutes)  //proof-request
 // app.post("/webhook", ndiWebhookHandler);
 
 // Mount webhook endpoint exactly where NDI expects it
-app.post("/ndi/webhook", ndiWebhookHandler)
+// app.post("/ndi/webhook", ndiWebhookHandler)
 
 
 // user data from proof request
